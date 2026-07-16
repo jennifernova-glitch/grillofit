@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrilloFit — Escalando la vida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --roca:#07222B;          /* fondo: roca profunda al anochecer */
+  --roca-2:#0A2E39;
+  --panel:#0E4650;         /* panel turquesa oscuro */
+  --panel-2:#125A66;       /* panel turquesa medio */
+  --borde:#1B7482;
+  --turquesa:#2DD4BF;      /* acento principal */
+  --cian:#7CF0E1;          /* acento claro */
+  --magnesio:#EAFBF7;      /* texto: polvo de magnesio */
+  --niebla:#9CC9C4;        /* texto secundario */
+  --cuerda:#FFC14D;        /* ámbar: cuerda / neutro */
+  --caida:#FF8A5C;         /* coral: retroceso */
+  --radius:14px;
+  font-size:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #0E4650 0%, transparent 55%),
+    radial-gradient(900px 500px at -10% 100%, #0B3844 0%, transparent 50%),
+    var(--roca);
+  color:var(--magnesio);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 80px}
+header.app{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 0 18px;flex-wrap:wrap;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .badge{
+  width:46px;height:46px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(145deg,var(--panel-2),var(--panel));
+  border:1px solid var(--borde);
+  display:grid;place-items:center;font-size:24px;
+  box-shadow:0 4px 18px rgba(45,212,191,.18);
+}
+.logo h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.logo h1 span{color:var(--turquesa)}
+.logo .tag{font-size:.78rem;color:var(--niebla);letter-spacing:.14em;text-transform:uppercase}
+.userchip{
+  display:flex;align-items:center;gap:10px;background:var(--panel);
+  border:1px solid var(--borde);border-radius:999px;padding:6px 14px 6px 8px;
+}
+.userchip .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.8rem;color:#06282F}
+.userchip button{background:none;border:none;color:var(--niebla);cursor:pointer;font-size:.8rem;text-decoration:underline}
+.userchip button:hover{color:var(--cian)}
+
+/* ---------- tabs ---------- */
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 22px}
+nav.tabs button{
+  background:var(--panel);border:1px solid var(--borde);color:var(--niebla);
+  padding:9px 16px;border-radius:999px;cursor:pointer;font-size:.9rem;font-weight:600;
+  transition:transform .12s ease, background .12s ease, color .12s ease;
+}
+nav.tabs button:hover{transform:translateY(-1px);color:var(--magnesio)}
+nav.tabs button.on{background:var(--turquesa);color:#06282F;border-color:var(--turquesa)}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--cian);outline-offset:2px;
+}
+
+/* ---------- paneles ---------- */
+.panel{
+  background:linear-gradient(160deg,var(--panel) 0%,var(--roca-2) 130%);
+  border:1px solid var(--borde);border-radius:var(--radius);
+  padding:20px;margin-bottom:18px;
+}
+.panel.bright{background:linear-gradient(160deg,var(--panel-2),var(--panel))}
+.panel h2{font-size:1.15rem;font-weight:800;margin-bottom:4px;letter-spacing:-.01em}
+.panel h2 .em{color:var(--turquesa)}
+.panel .sub{color:var(--niebla);font-size:.87rem;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* ---------- formularios ---------- */
+label.f{display:block;font-size:.8rem;color:var(--niebla);margin:10px 0 4px;letter-spacing:.04em;text-transform:uppercase}
+input[type=text],input[type=password],input[type=number],input[type=date],select{
+  width:100%;background:var(--roca-2);border:1px solid var(--borde);color:var(--magnesio);
+  padding:10px 12px;border-radius:10px;font-size:.95rem;font-family:inherit;
+}
+input[type=file]{color:var(--niebla);font-size:.85rem}
+.btn{
+  display:inline-block;background:var(--turquesa);color:#06282F;border:none;
+  padding:11px 20px;border-radius:10px;font-weight:700;font-size:.93rem;cursor:pointer;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(45,212,191,.3)}
+.btn.ghost{background:transparent;color:var(--cian);border:1px solid var(--borde)}
+.btn.warn{background:var(--caida);color:#3A1204}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ---------- perfiles (campamento base) ---------- */
+.profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:14px}
+.pcard{
+  background:linear-gradient(160deg,var(--panel-2),var(--panel));
+  border:1px solid var(--borde);border-radius:var(--radius);padding:18px;
+  cursor:pointer;text-align:center;transition:transform .14s ease, box-shadow .14s ease;
+}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(45,212,191,.2)}
+.pcard .avatar{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-weight:800;font-size:1.25rem;color:#06282F}
+.pcard .nom{font-weight:700}
+.pcard .rol{font-size:.75rem;color:var(--cian);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.pcard.new{border-style:dashed;color:var(--niebla);display:grid;place-items:center;min-height:150px}
+
+/* ---------- métricas ---------- */
+.stat{background:var(--roca-2);border:1px solid var(--borde);border-radius:12px;padding:14px}
+.stat .k{font-size:.72rem;color:var(--niebla);letter-spacing:.08em;text-transform:uppercase}
+.stat .v{font-size:1.5rem;font-weight:700;margin-top:2px}
+.stat .d{font-size:.8rem;margin-top:2px}
+.up{color:var(--turquesa)} .down{color:var(--caida)} .flat{color:var(--cuerda)}
+
+/* ---------- la vía (firma visual) ---------- */
+.via-wrap{overflow-x:auto;padding:6px 2px}
+.via-wrap svg{min-width:560px;width:100%;height:150px;display:block}
+.presa{transition:transform .15s ease;transform-origin:center;cursor:default}
+.presa:hover{transform:scale(1.25)}
+.leyenda{display:flex;gap:16px;font-size:.78rem;color:var(--niebla);margin-top:6px;flex-wrap:wrap}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+
+/* ---------- chips métricas ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{background:var(--roca-2);border:1px solid var(--borde);color:var(--niebla);padding:6px 12px;border-radius:999px;font-size:.8rem;cursor:pointer;font-weight:600}
+.chips button.on{background:var(--panel-2);color:var(--cian);border-color:var(--turquesa)}
+
+/* ---------- rutina ---------- */
+.ex{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--roca-2);border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.ex .patron{font-size:.7rem;color:var(--cian);letter-spacing:.1em;text-transform:uppercase}
+.ex .nombre{font-weight:700}
+.ex .dosis{font-size:.85rem;color:var(--niebla);white-space:nowrap;text-align:right}
+
+/* ---------- tabla guía ---------- */
+table.guia{width:100%;border-collapse:collapse;font-size:.88rem}
+table.guia th{color:var(--niebla);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:8px 10px;border-bottom:1px solid var(--borde)}
+table.guia td{padding:10px;border-bottom:1px solid rgba(27,116,130,.35)}
+.table-scroll{overflow-x:auto}
+
+/* ---------- varios ---------- */
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:var(--panel-2);border:1px solid var(--turquesa);color:var(--magnesio);
+  padding:12px 20px;border-radius:12px;font-size:.9rem;z-index:99;
+  box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.toast.show{opacity:1}
+.toast.err{border-color:var(--caida)}
+.hide{display:none!important}
+.empty{color:var(--niebla);font-size:.9rem;padding:14px;border:1px dashed var(--borde);border-radius:12px;text-align:center}
+.loading{color:var(--niebla);font-size:.9rem;text-align:center;padding:30px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--borde);border-top-color:var(--turquesa);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+canvas{max-height:320px}
+.note{font-size:.8rem;color:var(--niebla);background:var(--roca-2);border-left:3px solid var(--cuerda);padding:10px 12px;border-radius:0 10px 10px 0;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app">
+    <div class="logo">
+      <div class="badge">🦗</div>
+      <div>
+        <h1>Grillo<span>Fit</span></h1>
+        <div class="tag">Escalando la vida</div>
+      </div>
+    </div>
+    <div class="userchip hide" id="userchip">
+      <div class="dot" id="uc-dot">?</div>
+      <div>
+        <div style="font-weight:700;font-size:.9rem" id="uc-nom">—</div>
+        <button onclick="salir()">Cambiar de escalador</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ CAMPAMENTO BASE (selección de perfil) ============ -->
+  <section id="scr-base">
+    <div class="panel bright">
+      <h2>Campamento <span class="em">Base</span></h2>
+      <div class="sub">Elige tu perfil para encordarte, o crea uno nuevo. Cordada máxima: 5 escaladores.</div>
+      <div id="profiles" class="profiles"><div class="loading"><span class="spin"></span>Preparando el equipo…</div></div>
+    </div>
+
+    <div class="panel hide" id="pnl-nuevo">
+      <h2>Nuevo <span class="em">escalador</span></h2>
+      <div class="sub">El primer perfil creado será el <b>Guía</b> de la cordada (puede ver el progreso de todos).</div>
+      <div class="grid2">
+        <div>
+          <label class="f">Nombre</label>
+          <input type="text" id="np-nom" maxlength="20" placeholder="Ej. Jenn">
+          <label class="f">PIN de 4 dígitos (opcional)</label>
+          <input type="password" id="np-pin" maxlength="4" inputmode="numeric" placeholder="••••">
+        </div>
+        <div>
+          <label class="f">Equipo disponible</label>
+          <select id="np-eq">
+            <option value="gym">Gimnasio completo</option>
+            <option value="casa">Mancuernas y banda en casa</option>
+            <option value="peso">Solo peso corporal</option>
+          </select>
+          <label class="f">Tiempo por sesión</label>
+          <select id="np-t">
+            <option value="30">30 minutos</option>
+            <option value="45" selected>45 minutos</option>
+            <option value="60">60 minutos</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" onclick="crearPerfil()">Unirse a la cordada</button>
+        <button class="btn ghost" onclick="document.getElementById('pnl-nuevo').classList.add('hide')">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="panel hide" id="pnl-pin">
+      <h2>PIN de <span class="em" id="pin-nom">—</span></h2>
+      <div class="sub">Este perfil está protegido con PIN.</div>
+      <div class="row">
+        <input type="password" id="pin-in" maxlength="4" inputmode="numeric" placeholder="••••" style="max-width:120px">
+        <button class="btn" onclick="verificarPin()">Encordarse</button>
+        <button class="btn ghost" onclick="document.getElementById('pnl-pin').classList.add('hide')">Cancelar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APP PRINCIPAL ============ -->
+  <section id="scr-app" class="hide">
+    <nav class="tabs" id="tabs">
+      <button data-tab="muro" class="on" onclick="irTab('muro')">🧗 El Muro</button>
+      <button data-tab="checkin" onclick="irTab('checkin')">📄 Check-in</button>
+      <button data-tab="rutina" onclick="irTab('rutina')">💪 Plan de ascenso</button>
+      <button data-tab="guia" id="tab-guia" class="hide" onclick="irTab('guia')">🔭 Vista del Guía</button>
+    </nav>
+
+    <!-- ===== EL MURO ===== -->
+    <div id="tab-muro">
+      <div class="panel bright">
+        <h2>Tu <span class="em">vía</span></h2>
+        <div class="sub">Cada presa es un check-in. El color marca si ese tramo fue avance, meseta o retroceso según la métrica seleccionada.</div>
+        <div class="chips" id="via-chips"></div>
+        <div class="via-wrap"><svg id="via-svg" viewBox="0 0 720 150" role="img" aria-label="Vía de progreso"></svg></div>
+        <div class="leyenda">
+          <span><i style="background:var(--turquesa)"></i>Avance</span>
+          <span><i style="background:var(--cuerda)"></i>Meseta</span>
+          <span><i style="background:var(--caida)"></i>Retroceso</span>
+        </div>
+      </div>
+
+      <div class="grid3" id="stats"></div>
+
+      <div class="panel" style="margin-top:18px">
+        <h2>Evolución <span class="em">semanal</span></h2>
+        <div class="sub">Tendencia de tus métricas InBody a lo largo del tiempo.</div>
+        <div class="chips" id="chart-chips"></div>
+        <canvas id="chart"></canvas>
+        <div id="chart-empty" class="empty hide">Aún no hay presas en tu vía. Sube tu primer reporte InBody en <b>Check-in</b>.</div>
+      </div>
+    </div>
+
+    <!-- ===== CHECK-IN ===== -->
+    <div id="tab-checkin" class="hide">
+      <div class="panel bright">
+        <h2>Registrar <span class="em">presa</span></h2>
+        <div class="sub">Sube tu reporte InBody en PDF. GrilloFit extraerá las métricas y te pedirá confirmarlas antes de guardar.</div>
+        <input type="file" id="pdf-file" accept="application/pdf">
+        <div class="row" style="margin-top:12px">
+          <button class="btn" onclick="procesarPDF()">Leer PDF</button>
+          <button class="btn ghost" onclick="abrirManual()">Capturar a mano</button>
+        </div>
+        <div id="pdf-status" style="margin-top:10px;font-size:.88rem;color:var(--niebla)"></div>
+      </div>
+
+      <div class="panel hide" id="pnl-confirm">
+        <h2>Confirma tus <span class="em">datos</span></h2>
+        <div class="sub">Revisa lo extraído del PDF — los formatos InBody varían entre modelos. Corrige lo que haga falta y guarda.</div>
+        <div class="grid3">
+          <div><label class="f">Fecha</label><input type="date" id="m-fecha"></div>
+          <div><label class="f">Peso (kg)</label><input type="number" step="0.1" id="m-peso"></div>
+          <div><label class="f">Masa muscular esquelética (kg)</label><input type="number" step="0.1" id="m-smm"></div>
+          <div><label class="f">Masa grasa corporal (kg)</label><input type="number" step="0.1" id="m-mgc"></div>
+          <div><label class="f">% Grasa corporal</label><input type="number" step="0.1" id="m-pgc"></div>
+          <div><label class="f">Agua corporal total (L)</label><input type="number" step="0.1" id="m-act"></div>
+          <div><label class="f">IMC</label><input type="number" step="0.1" id="m-imc"></div>
+          <div><label class="f">Puntuación InBody</label><input type="number" step="1" id="m-score"></div>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn" onclick="guardarRegistro()">Clavar la presa 🪨</button>
+          <button class="btn ghost" onclick="document.getElementById('pnl-confirm').classList.add('hide')">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Historial de <span class="em">presas</span></h2>
+        <div class="table-scroll"><div id="historial"></div></div>
+      </div>
+    </div>
+
+    <!-- ===== RUTINA ===== -->
+    <div id="tab-rutina" class="hide">
+      <div class="panel bright">
+        <h2>Plan de <span class="em">ascenso</span></h2>
+        <div class="sub">Rutina full body de hipertrofia, ajustada a tu equipo y tu tiempo. Regenérala cuando quieras variar la vía.</div>
+        <div class="row">
+          <div>
+            <label class="f">Equipo</label>
+            <select id="r-eq">
+              <option value="gym">Gimnasio completo</option>
+              <option value="casa">Mancuernas y banda</option>
+              <option value="peso">Solo peso corporal</option>
+            </select>
+          </div>
+          <div>
+            <label class="f">Tiempo</label>
+            <select id="r-t">
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">60 min</option>
+            </select>
+          </div>
+          <div style="align-self:flex-end">
+            <button class="btn" onclick="generarRutina(true)">Trazar nueva vía</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel" id="pnl-rutina"><div class="empty">Pulsa <b>Trazar nueva vía</b> para generar tu rutina.</div></div>
+    </div>
+
+    <!-- ===== VISTA DEL GUÍA ===== -->
+    <div id="tab-guia-c" class="hide">
+      <div class="panel bright">
+        <h2>Vista del <span class="em">Guía</span></h2>
+        <div class="sub">Panorama de toda la cordada: último check-in, cambio reciente y actividad de cada escalador.</div>
+        <div class="table-scroll" id="guia-tabla"><div class="loading"><span class="spin"></span>Oteando el muro…</div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ================= GrilloFit — lógica ================= */
+const NS='grillofit';
+let PERFILES=[], YO=null, chartRef=null, viaMetric='pgc', chartMetric='peso', pendientePin=null;
+
+const METRICAS={
+  peso:{label:'Peso', unidad:'kg', dir:0},
+  smm:{label:'Masa muscular', unidad:'kg', dir:1},
+  mgc:{label:'Masa grasa', unidad:'kg', dir:-1},
+  pgc:{label:'% Grasa', unidad:'%', dir:-1},
+  act:{label:'Agua corporal', unidad:'L', dir:0},
+  imc:{label:'IMC', unidad:'', dir:0},
+  score:{label:'Puntuación InBody', unidad:'pts', dir:1}
+};
+const COLORES=['#2DD4BF','#7CF0E1','#FFC14D','#FF8A5C','#9CC9C4'];
+
+/* ---------- almacenamiento en la nube (Google Apps Script + Sheets) ----------
+   ⚙️ CONFIGURACIÓN OBLIGATORIA: pega entre las comillas la URL de tu Web App
+   de Apps Script (termina en /exec). Ver la guía de instalación incluida. */
+const API_URL='https://script.google.com/macros/s/AKfycbxt9g7W0m79nWRuPmNFlugmQrWrNEozVjUsqHF6Ds4oYbchBhtNXpCRUmhO0ZXg8OyD/exec';  // ← PEGA AQUÍ TU URL, ej. 'https://script.google.com/macros/s/AKfycb…/exec'
+
+async function sGet(k){
+  if(!API_URL) return null;
+  try{
+    const r=await fetch(API_URL+'?action=get&key='+encodeURIComponent(NS+':'+k));
+    const j=await r.json();
+    return (j&&j.value)?JSON.parse(j.value):null;
+  }catch(e){ return null; }
+}
+async function sSet(k,v){
+  if(!API_URL){ toast('Falta conectar el backend: revisa la guía de instalación','err'); return false; }
+  try{
+    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'set',key:NS+':'+k,value:JSON.stringify(v)})});
+    const j=await r.json();
+    if(!(j&&j.ok)) throw new Error(j&&j.error||'sin respuesta');
+    return true;
+  }catch(e){ toast('No se pudo guardar en la nube','err'); return false; }
+}
+
+function toast(msg, tipo){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(tipo==='err'?' err':'');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),3200);
+}
+const $=id=>document.getElementById(id);
+const fmt=(v,d=1)=>v==null||isNaN(v)?'—':Number(v).toFixed(d).replace(/\.0$/,'');
+
+/* ---------- perfiles ---------- */
+async function cargarPerfiles(){
+  if(!API_URL){
+    $('profiles').innerHTML='<div class="empty" style="grid-column:1/-1">⚙️ <b>Backend sin conectar.</b> Abre este archivo HTML en un editor de texto, busca la constante <b>API_URL</b> (al inicio del script) y pega la URL de tu Web App de Google Apps Script. Los pasos completos vienen en la guía de instalación.</div>';
+    return;
+  }
+  PERFILES=(await sGet('perfiles'))||[];
+  renderPerfiles();
+}
+function renderPerfiles(){
+  const c=$('profiles'); c.innerHTML='';
+  PERFILES.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='pcard'; d.tabIndex=0; d.setAttribute('role','button');
+    d.innerHTML=`<div class="avatar" style="background:${COLORES[i%5]}">${p.nombre[0].toUpperCase()}</div>
+      <div class="nom">${p.nombre}</div><div class="rol">${p.guia?'🔭 Guía':'Escalador'}</div>`;
+    d.onclick=()=>elegir(p); d.onkeydown=e=>{if(e.key==='Enter')elegir(p)};
+    c.appendChild(d);
+  });
+  if(PERFILES.length<5){
+    const n=document.createElement('div'); n.className='pcard new'; n.tabIndex=0; n.setAttribute('role','button');
+    n.innerHTML='＋ Nuevo escalador';
+    n.onclick=()=>{$('pnl-nuevo').classList.remove('hide');$('np-nom').focus()};
+    n.onkeydown=e=>{if(e.key==='Enter')n.onclick()};
+    c.appendChild(n);
+  }
+  if(!PERFILES.length && c.children.length===1){
+    const h=document.createElement('div'); h.className='empty'; h.style.gridColumn='1/-1';
+    h.textContent='La cordada está vacía. Crea el primer perfil — será el Guía.';
+    c.prepend(h);
+  }
+}
+async function crearPerfil(){
+  const nom=$('np-nom').value.trim();
+  if(!nom) return toast('Ponle nombre a tu escalador','err');
+  if(PERFILES.some(p=>p.nombre.toLowerCase()===nom.toLowerCase())) return toast('Ese nombre ya está en la cordada','err');
+  if(PERFILES.length>=5) return toast('Cordada completa (5 máx.)','err');
+  const pin=$('np-pin').value.trim();
+  if(pin && !/^\d{4}$/.test(pin)) return toast('El PIN debe ser de 4 dígitos','err');
+  const p={ id:'u'+Date.now(), nombre:nom, pin:pin||null, guia:PERFILES.length===0,
+            equipo:$('np-eq').value, tiempo:+$('np-t').value };
+  PERFILES.push(p);
+  if(await sSet('perfiles',PERFILES)){
+    $('pnl-nuevo').classList.add('hide'); $('np-nom').value=''; $('np-pin').value='';
+    toast(p.guia?`¡Bienvenida, Guía ${p.nombre}! 🔭`:`¡${p.nombre} se unió a la cordada!`);
+    renderPerfiles(); elegir(p,true);
+  }
+}
+function elegir(p, saltar){
+  if(p.pin && !saltar){
+    pendientePin=p; $('pin-nom').textContent=p.nombre;
+    $('pnl-pin').classList.remove('hide'); $('pin-in').value=''; $('pin-in').focus();
+    return;
+  }
+  entrar(p);
+}
+function verificarPin(){
+  if($('pin-in').value===pendientePin.pin){ $('pnl-pin').classList.add('hide'); entrar(pendientePin); }
+  else toast('PIN incorrecto','err');
+}
+async function entrar(p){
+  YO=p;
+  $('scr-base').classList.add('hide'); $('scr-app').classList.remove('hide');
+  $('userchip').classList.remove('hide');
+  const i=PERFILES.findIndex(x=>x.id===p.id);
+  $('uc-dot').textContent=p.nombre[0].toUpperCase(); $('uc-dot').style.background=COLORES[i%5];
+  $('uc-nom').textContent=p.nombre+(p.guia?' · Guía':'');
+  $('tab-guia').classList.toggle('hide',!p.guia);
+  $('r-eq').value=p.equipo; $('r-t').value=p.tiempo;
+  $('m-fecha').value=new Date().toISOString().slice(0,10);
+  await refrescarMuro(); await renderHistorial(); await generarRutina(false);
+  irTab('muro');
+}
+function salir(){
+  YO=null;
+  $('scr-app').classList.add('hide'); $('userchip').classList.add('hide');
+  $('scr-base').classList.remove('hide');
+}
+function irTab(t){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['muro','checkin','rutina'].forEach(x=>$('tab-'+x).classList.toggle('hide',x!==t));
+  $('tab-guia-c').classList.toggle('hide',t!=='guia');
+  if(t==='guia') renderGuia();
+}
+
+/* ---------- registros ---------- */
+async function getRegistros(uid){
+  const r=(await sGet('reg:'+uid))||[];
+  return r.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+}
+async function guardarRegistro(){
+  const reg={ fecha:$('m-fecha').value,
+    peso:num('m-peso'), smm:num('m-smm'), mgc:num('m-mgc'), pgc:num('m-pgc'),
+    act:num('m-act'), imc:num('m-imc'), score:num('m-score') };
+  if(!reg.fecha) return toast('Falta la fecha','err');
+  if(reg.peso==null && reg.pgc==null && reg.smm==null) return toast('Captura al menos una métrica','err');
+  let regs=await getRegistros(YO.id);
+  regs=regs.filter(r=>r.fecha!==reg.fecha); regs.push(reg);
+  regs.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(await sSet('reg:'+YO.id,regs)){
+    $('pnl-confirm').classList.add('hide');
+    toast('Presa clavada 🪨 ¡Sigue escalando!');
+    await refrescarMuro(); await renderHistorial();
+  }
+}
+function num(id){ const v=$(id).value; return v===''?null:parseFloat(v); }
+async function borrarRegistro(fecha){
+  let regs=await getRegistros(YO.id);
+  regs=regs.filter(r=>r.fecha!==fecha);
+  if(await sSet('reg:'+YO.id,regs)){ toast('Presa retirada'); await refrescarMuro(); await renderHistorial(); }
+}
+
+/* ---------- lectura de PDF (InBody) ---------- */
+async function procesarPDF(){
+  const f=$('pdf-file').files[0];
+  if(!f) return toast('Selecciona primero un PDF','err');
+  $('pdf-status').innerHTML='<span class="spin"></span>Leyendo el reporte…';
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const buf=await f.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    let texto='';
+    for(let i=1;i<=pdf.numPages;i++){
+      const pg=await pdf.getPage(i);
+      const tc=await pg.getTextContent();
+      texto+=tc.items.map(x=>x.str).join(' ')+' ';
+    }
+    texto=texto.replace(/\s+/g,' ');
+    const d={
+      peso: buscar(texto,[/\bpeso\b/i,/\bweight\b/i]),
+      smm:  buscar(texto,[/masa muscular esquel/i,/skeletal muscle mass/i,/\bSMM\b/]),
+      mgc:  buscar(texto,[/masa grasa corporal/i,/masa de grasa/i,/body fat mass/i,/\bBFM\b/]),
+      pgc:  buscar(texto,[/\bPGC\b/,/porcentaje de grasa/i,/percent body fat/i,/\bPBF\b/,/%\s*grasa/i]),
+      act:  buscar(texto,[/agua corporal total/i,/total body water/i,/\bTBW\b/]),
+      imc:  buscar(texto,[/\bIMC\b/,/\bBMI\b/]),
+      score:buscar(texto,[/puntuaci[oó]n inbody/i,/inbody score/i],80,true)
+    };
+    const fm=texto.match(/(\d{4})[.\/\-](\d{1,2})[.\/\-](\d{1,2})/);
+    if(fm) $('m-fecha').value=`${fm[1]}-${fm[2].padStart(2,'0')}-${fm[3].padStart(2,'0')}`;
+    ['peso','smm','mgc','pgc','act','imc','score'].forEach(k=>{ $('m-'+k).value=d[k]??''; });
+    const halladas=Object.values(d).filter(v=>v!=null).length;
+    $('pdf-status').textContent=halladas
+      ? `Se detectaron ${halladas} métricas. Revisa y confirma abajo. ⤵`
+      : 'No pude reconocer métricas en este formato — captúralas a mano abajo. ⤵';
+    $('pnl-confirm').classList.remove('hide');
+    $('pnl-confirm').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    $('pdf-status').textContent='';
+    toast('No pude leer ese PDF. Prueba la captura manual.','err');
+  }
+}
+function buscar(texto, patrones, ventana=70, entero=false){
+  for(const p of patrones){
+    const m=texto.match(p);
+    if(m){
+      const seg=texto.slice(m.index+m[0].length, m.index+m[0].length+ventana);
+      const n=entero ? seg.match(/\b(\d{2,3})\b/) : seg.match(/\d{1,3}[.,]\d{1,2}|\b\d{2,3}\b/);
+      if(n) return parseFloat(n[0].replace(',','.'));
+    }
+  }
+  return null;
+}
+function abrirManual(){
+  ['peso','smm','mgc','pgc','act','imc','score'].forEach(k=>$('m-'+k).value='');
+  $('m-fecha').value=new Date().toISOString().slice(0,10);
+  $('pnl-confirm').classList.remove('hide');
+  $('pnl-confirm').scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- el muro: vía, stats y gráfico ---------- */
+async function refrescarMuro(){
+  const regs=await getRegistros(YO.id);
+  renderChips('via-chips', viaMetric, m=>{viaMetric=m; refrescarMuro();});
+  renderChips('chart-chips', chartMetric, m=>{chartMetric=m; refrescarMuro();});
+  renderVia(regs); renderStats(regs); renderChart(regs);
+}
+function renderChips(id, activo, fn){
+  const c=$(id); c.innerHTML='';
+  Object.entries(METRICAS).forEach(([k,m])=>{
+    const b=document.createElement('button');
+    b.textContent=m.label; b.className=k===activo?'on':'';
+    b.onclick=()=>fn(k); c.appendChild(b);
+  });
+}
+function renderVia(regs){
+  const svg=$('via-svg'); svg.innerHTML='';
+  const datos=regs.filter(r=>r[viaMetric]!=null).slice(-12);
+  if(datos.length<1){
+    svg.innerHTML='<text x="360" y="80" text-anchor="middle" fill="#9CC9C4" font-size="14">Tu vía aparecerá aquí con tu primer check-in</text>';
+    return;
+  }
+  const dir=METRICAS[viaMetric].dir;
+  const W=720,H=150,pad=40, n=datos.length;
+  const xs=datos.map((_,i)=>pad+(n===1?W/2-pad:i*(W-2*pad)/(n-1)));
+  const ys=datos.map((_,i)=>H-30-(i%2===0?0:34)-(i*3)); // ascenso zigzag
+  let path='';
+  xs.forEach((x,i)=>{ path+=(i===0?'M':'L')+x+' '+ys[i]+' '; });
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',path); p.setAttribute('fill','none');
+  p.setAttribute('stroke','#1B7482'); p.setAttribute('stroke-width','3');
+  p.setAttribute('stroke-dasharray','1 7'); p.setAttribute('stroke-linecap','round');
+  svg.appendChild(p);
+  datos.forEach((r,i)=>{
+    let color='#FFC14D', estado='Primera presa';
+    if(i>0){
+      const prev=datos[i-1][viaMetric], cur=r[viaMetric], delta=cur-prev;
+      const ok = dir===0 ? null : delta*dir>0.05;
+      if(dir===0){ color='#7CF0E1'; estado=(delta>=0?'+':'')+delta.toFixed(1)+' '+METRICAS[viaMetric].unidad; }
+      else if(Math.abs(delta)<=0.05){ color='#FFC14D'; estado='Meseta'; }
+      else if(ok){ color='#2DD4BF'; estado='Avance ('+(delta>0?'+':'')+delta.toFixed(1)+')'; }
+      else { color='#FF8A5C'; estado='Retroceso ('+(delta>0?'+':'')+delta.toFixed(1)+')'; }
+    }
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','presa');
+    const rot=(i*47)%360;
+    g.innerHTML=`<ellipse cx="${xs[i]}" cy="${ys[i]}" rx="11" ry="9" fill="${color}" transform="rotate(${rot} ${xs[i]} ${ys[i]})" stroke="#07222B" stroke-width="2"></ellipse>
+      <text x="${xs[i]}" y="${ys[i]+26}" text-anchor="middle" fill="#9CC9C4" font-size="10">${r.fecha.slice(5)}</text>
+      <title>${r.fecha} · ${METRICAS[viaMetric].label}: ${fmt(r[viaMetric])} ${METRICAS[viaMetric].unidad} · ${estado}</title>`;
+    svg.appendChild(g);
+  });
+  // banderín de cumbre en la última presa
+  const fx=xs[n-1], fy=ys[n-1];
+  const flag=document.createElementNS('http://www.w3.org/2000/svg','g');
+  flag.innerHTML=`<line x1="${fx}" y1="${fy-10}" x2="${fx}" y2="${fy-34}" stroke="#EAFBF7" stroke-width="2"/>
+    <path d="M ${fx} ${fy-34} L ${fx+18} ${fy-29} L ${fx} ${fy-24} Z" fill="#2DD4BF"/>`;
+  svg.appendChild(flag);
+}
+function renderStats(regs){
+  const c=$('stats'); c.innerHTML='';
+  const ult=regs[regs.length-1], prev=regs[regs.length-2];
+  ['peso','smm','pgc'].forEach(k=>{
+    const m=METRICAS[k];
+    let dHtml='<span class="flat">— sin comparación</span>';
+    if(ult&&prev&&ult[k]!=null&&prev[k]!=null){
+      const d=ult[k]-prev[k];
+      const cls = m.dir===0 ? 'flat' : (d*m.dir>0.05?'up':(Math.abs(d)<=0.05?'flat':'down'));
+      dHtml=`<span class="${cls}">${d>=0?'+':''}${d.toFixed(1)} ${m.unidad} vs. anterior</span>`;
+    }
+    c.insertAdjacentHTML('beforeend',
+      `<div class="stat"><div class="k">${m.label}</div>
+       <div class="v mono">${ult?fmt(ult[k]):'—'} <span style="font-size:.8rem;color:var(--niebla)">${m.unidad}</span></div>
+       <div class="d">${dHtml}</div></div>`);
+  });
+}
+function renderChart(regs){
+  const datos=regs.filter(r=>r[chartMetric]!=null);
+  $('chart-empty').classList.toggle('hide',datos.length>0);
+  $('chart').style.display=datos.length?'block':'none';
+  if(chartRef){ chartRef.destroy(); chartRef=null; }
+  if(!datos.length) return;
+  const ctx=$('chart').getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,0,300);
+  grad.addColorStop(0,'rgba(45,212,191,.35)'); grad.addColorStop(1,'rgba(45,212,191,0)');
+  chartRef=new Chart(ctx,{
+    type:'line',
+    data:{ labels:datos.map(r=>r.fecha),
+      datasets:[{ label:METRICAS[chartMetric].label+' ('+METRICAS[chartMetric].unidad+')',
+        data:datos.map(r=>r[chartMetric]), borderColor:'#2DD4BF', backgroundColor:grad,
+        fill:true, tension:.35, pointBackgroundColor:'#7CF0E1', pointRadius:4 }]},
+    options:{ responsive:true, plugins:{legend:{labels:{color:'#EAFBF7'}}},
+      scales:{ x:{ticks:{color:'#9CC9C4'},grid:{color:'rgba(27,116,130,.25)'}},
+               y:{ticks:{color:'#9CC9C4'},grid:{color:'rgba(27,116,130,.25)'}} } }
+  });
+}
+async function renderHistorial(){
+  const regs=(await getRegistros(YO.id)).slice().reverse();
+  const c=$('historial');
+  if(!regs.length){ c.innerHTML='<div class="empty">Sin registros todavía.</div>'; return; }
+  let h='<table class="guia"><tr><th>Fecha</th><th>Peso</th><th>M. muscular</th><th>M. grasa</th><th>% Grasa</th><th>Score</th><th></th></tr>';
+  regs.forEach(r=>{
+    h+=`<tr><td class="mono">${r.fecha}</td><td>${fmt(r.peso)}</td><td>${fmt(r.smm)}</td><td>${fmt(r.mgc)}</td><td>${fmt(r.pgc)}</td><td>${fmt(r.score,0)}</td>
+        <td><button class="btn ghost" style="padding:4px 10px;font-size:.75rem" onclick="borrarRegistro('${r.fecha}')">Quitar</button></td></tr>`;
+  });
+  c.innerHTML=h+'</table>';
+}
+
+/* ---------- generador de rutinas full body (hipertrofia) ---------- */
+const EJERCICIOS={
+  sentadilla:{ nom:'Sentadilla',
+    gym:['Sentadilla trasera con barra','Prensa de piernas','Sentadilla Hack'],
+    casa:['Sentadilla goblet con mancuerna','Zancadas con mancuernas','Sentadilla con banda'],
+    peso:['Sentadilla búlgara','Sentadilla con pausa','Zancadas caminando'] },
+  bisagra:{ nom:'Bisagra de cadera',
+    gym:['Peso muerto rumano con barra','Hip thrust con barra','Peso muerto convencional'],
+    casa:['Peso muerto rumano con mancuernas','Hip thrust con mancuerna','Swing con banda'],
+    peso:['Puente de glúteo a una pierna','Hip thrust en banco','Buenos días sin carga'] },
+  empuje_h:{ nom:'Empuje horizontal',
+    gym:['Press de banca con barra','Press inclinado con mancuernas','Fondos en paralelas'],
+    casa:['Press de piso con mancuernas','Flexiones con banda','Press inclinado en sillón'],
+    peso:['Flexiones','Flexiones declinadas','Fondos entre bancos'] },
+  empuje_v:{ nom:'Empuje vertical',
+    gym:['Press militar con barra','Press de hombro con mancuernas sentado','Press en máquina'],
+    casa:['Press de hombro con mancuernas de pie','Press con banda','Press Arnold'],
+    peso:['Pike push-ups','Flexiones en pared invertida','Pike push-ups elevados'] },
+  jalon_h:{ nom:'Jalón horizontal',
+    gym:['Remo con barra','Remo en polea sentado','Remo con mancuerna a una mano'],
+    casa:['Remo con mancuerna a una mano','Remo con banda sentado','Remo renegado'],
+    peso:['Remo invertido bajo mesa','Remo invertido con sábana en puerta','Remo australiano'] },
+  jalon_v:{ nom:'Jalón vertical',
+    gym:['Dominadas','Jalón al pecho en polea','Dominadas asistidas'],
+    casa:['Jalón con banda de rodillas','Pullover con mancuerna','Dominadas en barra de puerta'],
+    peso:['Dominadas en barra de puerta','Dominadas australianas','Toallazo isométrico (jalón)'] },
+  aislamiento:{ nom:'Accesorio',
+    gym:['Curl de bíceps con barra','Extensión de tríceps en polea','Elevaciones laterales','Curl femoral en máquina','Elevación de pantorrilla en máquina'],
+    casa:['Curl con mancuernas','Extensión de tríceps sobre la cabeza','Elevaciones laterales con mancuernas','Curl con banda'],
+    peso:['Fondos de tríceps en banco','Pantorrilla a una pierna','Superman para lumbar'] },
+  core:{ nom:'Core',
+    gym:['Rueda abdominal','Plancha con peso','Elevación de piernas colgado'],
+    casa:['Press Pallof con banda','Plancha lateral','Dead bug con mancuerna'],
+    peso:['Plancha','Hollow hold','Escaladores (mountain climbers)'] }
+};
+const PLANES={
+  30:{ pats:['sentadilla','empuje_h','jalon_h','bisagra','core'], series:3, desc:60,
+       nota:'Densidad alta: 5 patrones esenciales, descansos cortos.' },
+  45:{ pats:['sentadilla','bisagra','empuje_h','jalon_h','empuje_v','core'], series:3, desc:75,
+       nota:'Equilibrio completo de patrones con descansos moderados.' },
+  60:{ pats:['sentadilla','bisagra','empuje_h','jalon_h','empuje_v','jalon_v','aislamiento','core'], series:3, desc:90,
+       nota:'Sesión completa: 6 patrones compuestos + accesorio + core.' }
+};
+function repsPara(pat){
+  if(pat==='core') return '30–45 s';
+  if(pat==='aislamiento') return '12–15 reps';
+  if(pat==='sentadilla'||pat==='bisagra') return '6–10 reps';
+  return '8–12 reps';
+}
+async function generarRutina(nueva){
+  const eq=$('r-eq').value, t=+$('r-t').value, plan=PLANES[t];
+  let rutina=null;
+  if(!nueva) rutina=await sGet('rutina:'+YO.id);
+  if(!rutina || nueva || rutina.eq!==eq || rutina.t!==t){
+    const usados=new Set();
+    const items=plan.pats.map(pat=>{
+      const pool=EJERCICIOS[pat][eq].filter(e=>!usados.has(e));
+      const pick=pool[Math.floor(Math.random()*pool.length)]||EJERCICIOS[pat][eq][0];
+      usados.add(pick);
+      return { pat, patNom:EJERCICIOS[pat].nom, ejercicio:pick,
+               series:plan.series, reps:repsPara(pat), desc:plan.desc };
+    });
+    const minTrabajo=items.reduce((a,x)=>a + x.series*(0.7 + x.desc/60), 0);
+    rutina={ eq, t, items, estMin:Math.round(5+minTrabajo), nota:plan.nota, fecha:new Date().toISOString().slice(0,10) };
+    await sSet('rutina:'+YO.id, rutina);
+    if(nueva) toast('Nueva vía trazada 🧗 ¡A escalar!');
+  }
+  renderRutina(rutina);
+}
+function renderRutina(r){
+  const c=$('pnl-rutina');
+  if(!r){ c.innerHTML='<div class="empty">Pulsa <b>Trazar nueva vía</b> para generar tu rutina.</div>'; return; }
+  const eqNom={gym:'Gimnasio completo',casa:'Mancuernas y banda',peso:'Peso corporal'}[r.eq];
+  let h=`<h2>Rutina <span class="em">full body</span></h2>
+    <div class="sub">${eqNom} · ${r.t} min objetivo · ~${r.estMin} min estimados (incluye 5 min de calentamiento) · trazada el ${r.fecha}</div>`;
+  r.items.forEach(x=>{
+    h+=`<div class="ex"><div><div class="patron">${x.patNom}</div><div class="nombre">${x.ejercicio}</div></div>
+        <div class="dosis mono">${x.series} × ${x.reps}<br><span style="color:var(--cian)">↺ ${x.desc}s</span></div></div>`;
+  });
+  h+=`<div class="note">🪢 ${r.nota} Progresión: cuando llegues al tope del rango de repeticiones en todas las series, sube la carga ~2.5–5 % la siguiente sesión. Empieza siempre con 5 min de movilidad y activación.</div>`;
+  c.innerHTML=h;
+}
+
+/* ---------- vista del guía ---------- */
+async function renderGuia(){
+  const c=$('guia-tabla');
+  c.innerHTML='<div class="loading"><span class="spin"></span>Oteando el muro…</div>';
+  let h='<table class="guia"><tr><th>Escalador</th><th>Check-ins</th><th>Último</th><th>Peso</th><th>M. musc.</th><th>% Grasa</th><th>Δ % Grasa</th><th>Rutina</th></tr>';
+  for(let i=0;i<PERFILES.length;i++){
+    const p=PERFILES[i];
+    const regs=await getRegistros(p.id);
+    const ult=regs[regs.length-1], prev=regs[regs.length-2];
+    const rut=await sGet('rutina:'+p.id);
+    let dpgc='—';
+    if(ult&&prev&&ult.pgc!=null&&prev.pgc!=null){
+      const d=ult.pgc-prev.pgc;
+      const cls=d<-0.05?'up':(Math.abs(d)<=0.05?'flat':'down');
+      dpgc=`<span class="${cls}">${d>=0?'+':''}${d.toFixed(1)} pp</span>`;
+    }
+    h+=`<tr>
+      <td><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:${COLORES[i%5]};color:#06282F;font-weight:700;font-size:.75rem;margin-right:8px">${p.nombre[0].toUpperCase()}</span>${p.nombre}${p.guia?' 🔭':''}</td>
+      <td class="mono">${regs.length}</td>
+      <td class="mono">${ult?ult.fecha:'—'}</td>
+      <td>${ult?fmt(ult.peso):'—'}</td>
+      <td>${ult?fmt(ult.smm):'—'}</td>
+      <td>${ult?fmt(ult.pgc):'—'}</td>
+      <td>${dpgc}</td>
+      <td style="font-size:.8rem;color:var(--niebla)">${rut?rut.t+' min · '+({gym:'gym',casa:'casa',peso:'corporal'}[rut.eq]):'—'}</td>
+    </tr>`;
+  }
+  c.innerHTML=h+'</table>';
+}
+
+/* ---------- arranque ---------- */
+cargarPerfiles();
+</script>
+</body>
+</html>
